@@ -109,32 +109,21 @@ async function startApplication() {
   }
 }
 
-// Inicializar aplicación con autenticación
+// Inicializar aplicación (TEMPORAL: bloqueo de autenticación desactivado)
 async function init() {
   try {
-    const session = await authManager.init();
-
-    if (session) {
-      await startApplication();
-    } else {
-      renderLogin(async () => {
-        await startApplication();
-      });
-    }
-
-    authManager.onChange((event, sessionState) => {
-      if (event === "INITIAL_SESSION") return;
-      if (!sessionState) {
-        window.location.reload();
-      }
+    await authManager.init().catch((err) => {
+      console.warn("⚠️ Auth omitido temporalmente:", err);
     });
+
+    await startApplication();
   } catch (error) {
-    console.error("❌ Error al iniciar autenticación:", error);
+    console.error("❌ Error al iniciar aplicación:", error);
     document.getElementById("main-content").innerHTML = `
       <div class="page-container">
         <div class="empty-state">
           <div class="empty-state__icon">❌</div>
-          <h2 class="empty-state__title">Error de autenticación</h2>
+          <h2 class="empty-state__title">Error al iniciar</h2>
           <p class="empty-state__description">No se pudo iniciar el sistema: ${error.message}</p>
         </div>
       </div>
